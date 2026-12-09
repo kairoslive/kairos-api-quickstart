@@ -21,8 +21,15 @@ from pathlib import Path
 
 import requests
 
-EXECUTION_URL = os.environ.get("KAIROS_EXECUTION_URL", "https://execution.kairos.trade")
-MARKET_DATA_URL = os.environ.get("KAIROS_MARKET_DATA_URL", "https://md.kairos.trade")
+_STAGING = os.environ.get("KAIROS_ENV", "").strip().lower() == "staging"
+EXECUTION_URL = os.environ.get(
+    "KAIROS_EXECUTION_URL",
+    "https://staging-execution.kairos.trade" if _STAGING else "https://execution.kairos.trade",
+).rstrip("/")
+MARKET_DATA_URL = os.environ.get(
+    "KAIROS_MARKET_DATA_URL",
+    "https://staging-md.kairos.trade" if _STAGING else "https://md.kairos.trade",
+).rstrip("/")
 
 # A deliberately unmarketable resting bid: 1 cent on a market that isn't trading at
 # 1 cent, so it rests on the book instead of filling. 600 x $0.01 = $6.00, which clears
@@ -50,6 +57,7 @@ class KairosClient:
                 "X-Api-Key": api_key,
                 "X-Api-Secret": api_secret,
                 "Content-Type": "application/json",
+                "User-Agent": "kairos-api-quickstart/1.0",
             }
         )
 
@@ -60,6 +68,7 @@ class KairosClient:
         resp = requests.get(
             f"{MARKET_DATA_URL}/v1/markets",
             params={"provider": provider, "limit": limit},
+            headers={"User-Agent": "kairos-api-quickstart/1.0"},
             timeout=15,
         )
         if resp.status_code == 503:

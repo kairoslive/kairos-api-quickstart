@@ -76,19 +76,30 @@ A market order couldn't be priced because the live orderbook was missing or went
 between pricing and submission. **Retryable** — a fresh book may arrive. It is never
 auto-retried server-side within the same attempt.
 
-### 429 — rate limited
+### 429 — rate limited or `PLAN_LIMIT_REACHED`
 
-Order submission is capped per user (default 5/sec, sliding window). Keys with an `orders`
-override are checked against *both* their own per-credential window and the aggregate
-per-user window — either denying is a 429. The limiter is Redis-backed and **fails
-closed**: unreachable Redis denies.
+Two distinct causes return `429`:
 
-- Body carries `error_details.code = VALIDATION_INVALID_ORDER`, message
-  `Order rate limit exceeded`. There is no dedicated rate-limit code on this path.
-- **No `Retry-After`. No `X-RateLimit-*`.** Back off on your own schedule —
-  exponential with jitter.
-- A *venue-side* rate limit surfaces differently, e.g. `EXCHANGE_POLYMARKET_RATE_LIMITED`.
-- Idempotent replays never consume a slot.
+1. **Per-second submission rate limit:** Order submission is capped per user (default 5/sec,
+   sliding window). Keys with an `orders` override are checked against *both* their own
+   per-credential window and the aggregate per-user window — either denying is a 429. The
+   limiter is Redis-backed and **fails closed**: unreachable Redis denies.
+   - Body carries `error_details.code = VALIDATION_INVALID_ORDER`, message
+     `Order rate limit exceeded`. There is no dedicated rate-limit code on this path.
+   - **No `Retry-After`. No `X-RateLimit-*`.** Back off on your own schedule —
+     exponential with jitter.
+   - A *venue-side* rate limit surfaces differently, e.g. `EXCHANGE_POLYMARKET_RATE_LIMITED`.
+   - Idempotent replays never consume a slot.
+
+2. **Monthly plan allowance (`code: "PLAN_LIMIT_REACHED"`):** On a plan whose monthly order
+   allowance has no paid overage (such as Starter), an API key whose organization has used up
+   the month's orders receives `429` with `code: "PLAN_LIMIT_REACHED"` on new order placement
+   until the next billing month or a plan change.
+   - **What still works:** Reads (`GET /orders`, `GET /orders/{id}`, `GET /exchanges`, market
+     data), cancels, closes, cash-outs, `/v3` sells, reduce-only perp orders, and withdrawals
+     are never refused by the plan limit.
+   - **How to resolve:** Do **not** retry in a tight loop. Upgrade your organization's plan in
+     the Kairos dashboard or contact Kairos to raise the monthly allowance.
 
 ### 500
 

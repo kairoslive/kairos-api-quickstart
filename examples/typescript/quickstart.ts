@@ -14,8 +14,15 @@ import { readFileSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { randomUUID } from "node:crypto";
 
-const EXECUTION_URL = process.env.KAIROS_EXECUTION_URL ?? "https://execution.kairos.trade";
-const MARKET_DATA_URL = process.env.KAIROS_MARKET_DATA_URL ?? "https://md.kairos.trade";
+const IS_STAGING = (process.env.KAIROS_ENV ?? "").trim().toLowerCase() === "staging";
+const EXECUTION_URL = (
+  process.env.KAIROS_EXECUTION_URL ??
+  (IS_STAGING ? "https://staging-execution.kairos.trade" : "https://execution.kairos.trade")
+).replace(/\/$/, "");
+const MARKET_DATA_URL = (
+  process.env.KAIROS_MARKET_DATA_URL ??
+  (IS_STAGING ? "https://staging-md.kairos.trade" : "https://md.kairos.trade")
+).replace(/\/$/, "");
 
 // A deliberately unmarketable resting bid: 1 cent on a market that isn't trading at
 // 1 cent, so it rests on the book instead of filling. 600 x $0.01 = $6.00, which clears
@@ -82,13 +89,14 @@ class KairosClient {
       "X-Api-Key": apiKey,
       "X-Api-Secret": apiSecret,
       "Content-Type": "application/json",
+      "User-Agent": "kairos-api-quickstart/1.0",
     };
   }
 
   /** Market data needs no credentials. */
   static async listMarkets(provider: string, limit = 20): Promise<Market[]> {
     const url = `${MARKET_DATA_URL}/v1/markets?provider=${encodeURIComponent(provider)}&limit=${limit}`;
-    const resp = await fetch(url);
+    const resp = await fetch(url, { headers: { "User-Agent": "kairos-api-quickstart/1.0" } });
     if (resp.status === 503) {
       // The provider's active-market listing hasn't been populated yet. Not a problem
       // with the request — retry shortly.
