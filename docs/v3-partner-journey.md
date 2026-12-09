@@ -215,13 +215,13 @@ await kairos.wallet!.cancel(walletAddress, [placed.orderId]);
 
 ---
 
-## Advanced `/v3` capabilities (staging / preview)
+## Advanced `/v3` capabilities
 
-> **Staging-only / preview:** The endpoints below are available on staging (`KAIROS_ENV=staging`) and marked preview in `@kairos.trade/sdk@0.5.0`; check the published OpenAPI spec before relying on them in production.
+Trade plans, on-chain intents and partner fees are live in production. `@kairos.trade/sdk@0.5.0` exposes them through `kairos.wallet.tradePlans`, `kairos.wallet.onchain` and `kairos.wallet.fees`.
 
 - **Trade Plans (`/v3/trade-plans`)** — multi-step funded trade execution (bridge/funding + order + reporting) with `POST /v3/trade-plans`, `POST /v3/trade-plans/routed`, `POST /v3/trade-plans/{id}/answers`, and `POST /v3/trade-plans/{id}/execute`.
 - **On-chain Intents (`/v3/onchain-intents`)** — CTF split, merge, and redeem operations (`POST /v3/onchain-intents`, `POST /v3/onchain-intents/{id}/execute`).
 - **Partner Fees (`/v3/fees`)** — inspect accrued partner fees (`GET /v3/fees`) and settle (`POST /v3/fees/settlements`).
-- **Order lookup by client ID (`GET /v3/wallets/{address}/orders/by-client`)** — staging-only.
+- **Order lookup by client ID (`GET /v3/wallets/{address}/orders/by-client`)**: staging only for now. It reaches production with the next release.
 
 See the runnable examples: [`examples/python/v3_wallet_order.py`](../examples/python/v3_wallet_order.py) and [`examples/typescript/v3-wallet-order.ts`](../examples/typescript/v3-wallet-order.ts).
