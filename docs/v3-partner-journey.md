@@ -18,9 +18,11 @@ Content-Type: application/json
 User-Agent: my-wallet-app/1.0
 ```
 
-For reading private wallet state (`GET /v3/wallets/{address}/orders`, `GET /v3/wallets/{address}/positions`), also authenticate the wallet via either:
-- **SIWE session (`login` action)** → `Authorization: Bearer <token>`, or
+For reading private wallet state (`GET /v3/wallets/{address}/orders`, `GET /v3/wallets/{address}/positions`) and previewing routes (`POST /v3/wallets/{address}/route-quote`), also authenticate the wallet via either:
+- **SIWE session (`login` action)** → `Authorization: SIWE <token>`, or
 - **EIP-712 Partner Delegation** → `X-Kairos-Delegation` + `X-Kairos-Delegation-Signature` (see [`docs/authentication.md`](authentication.md)).
+
+When testing against staging, set `KAIROS_ENV=staging` so all examples point consistently at `staging-execution.kairos.trade`, `staging-md.kairos.trade`, and `staging-data.kairos.trade`.
 
 ---
 
@@ -73,6 +75,8 @@ To preview a buy split across linked venues before placing a `routedOrder`:
 ```http
 POST https://execution.kairos.trade/v3/wallets/0xYourWalletAddress/route-quote
 X-Kairos-Partner-Id: <your-partner-id>
+X-Kairos-Wallet-Api: 2
+Authorization: SIWE <token>
 Content-Type: application/json
 
 {
@@ -155,7 +159,7 @@ GET https://execution.kairos.trade/v3/wallets/0xYourWalletAddress/orders
 GET https://execution.kairos.trade/v3/wallets/0xYourWalletAddress/positions
 ```
 
-Both require wallet authentication (`Authorization: Bearer <token>` from a `login` action, or EIP-712 Partner Delegation headers).
+Both require wallet authentication (`Authorization: SIWE <token>` from a `login` action, or EIP-712 Partner Delegation headers).
 
 ### Step 8 — Cancel an order
 
@@ -192,29 +196,32 @@ const kairos = createKairos({
   },
 });
 
-const status = await kairos.wallet.status();
-if (!status.venues.polymarket?.ready) {
-  await kairos.wallet.setup(["polymarket"]);
+const status = await kairos.wallet!.status(walletAddress);
+if (!status.venues?.polymarket?.ready) {
+  await kairos.wallet!.setup(walletAddress, { venues: ["polymarket"] });
 }
 
-const placed = await kairos.wallet.order({
+const placed = await kairos.wallet!.order(walletAddress, {
   market: "polymarket:<market_id>",
   outcome: "Yes",
   side: "buy",
   price: "0.01",
-  size: "600",
+  size: "5",
   timeInForce: "GTC",
 });
 
-await kairos.wallet.cancel([placed.orderId]);
+await kairos.wallet!.cancel(walletAddress, [placed.orderId]);
 ```
 
 ---
 
-## Advanced `/v3` capabilities
+## Advanced `/v3` capabilities (staging / preview)
+
+> **Staging-only / preview:** The endpoints below are available on staging (`KAIROS_ENV=staging`) and marked preview in `@kairos.trade/sdk@0.5.0`; check the published OpenAPI spec before relying on them in production.
 
 - **Trade Plans (`/v3/trade-plans`)** — multi-step funded trade execution (bridge/funding + order + reporting) with `POST /v3/trade-plans`, `POST /v3/trade-plans/routed`, `POST /v3/trade-plans/{id}/answers`, and `POST /v3/trade-plans/{id}/execute`.
 - **On-chain Intents (`/v3/onchain-intents`)** — CTF split, merge, and redeem operations (`POST /v3/onchain-intents`, `POST /v3/onchain-intents/{id}/execute`).
 - **Partner Fees (`/v3/fees`)** — inspect accrued partner fees (`GET /v3/fees`) and settle (`POST /v3/fees/settlements`).
+- **Order lookup by client ID (`GET /v3/wallets/{address}/orders/by-client`)** — staging-only.
 
 See the runnable examples: [`examples/python/v3_wallet_order.py`](../examples/python/v3_wallet_order.py) and [`examples/typescript/v3-wallet-order.ts`](../examples/typescript/v3-wallet-order.ts).

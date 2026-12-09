@@ -39,7 +39,7 @@ def main() -> int:
     args = parser.parse_args()
 
     env = os.environ.copy()
-    py_exe = str(Path(args.python).resolve()) if "/" in args.python else args.python
+    py_exe = os.path.abspath(args.python) if "/" in args.python else args.python
 
     if not args.skip_python:
         run_step("Python: verify_webhook.py", [py_exe, "verify_webhook.py"], PY_DIR, env)

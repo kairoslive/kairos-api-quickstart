@@ -14,8 +14,15 @@ import sys
 
 import requests
 
-MARKET_DATA_URL = os.environ.get("KAIROS_MARKET_DATA_URL", "https://md.kairos.trade").rstrip("/")
-DATA_URL = os.environ.get("KAIROS_DATA_URL", "https://data.kairos.trade").rstrip("/")
+_STAGING = os.environ.get("KAIROS_ENV", "").strip().lower() == "staging"
+MARKET_DATA_URL = os.environ.get(
+    "KAIROS_MARKET_DATA_URL",
+    "https://staging-md.kairos.trade" if _STAGING else "https://md.kairos.trade",
+).rstrip("/")
+DATA_URL = os.environ.get(
+    "KAIROS_DATA_URL",
+    "https://staging-data.kairos.trade" if _STAGING else "https://data.kairos.trade",
+).rstrip("/")
 HEADERS = {"User-Agent": "kairos-api-quickstart/1.0"}
 
 

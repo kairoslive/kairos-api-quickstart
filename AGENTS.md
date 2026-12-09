@@ -17,7 +17,7 @@ Always send an explicit `User-Agent` header on HTTP requests (default runtime UA
 
 ### A. v3 Partner Wallet Execution (`/v3`, recommended for wallets & partners)
 Non-custodial, venue-agnostic wallet execution across `polymarket`, `predictfun`, and `hyperliquid`.
-- **Headers**: `X-Kairos-Partner-Id: <partner-id>` (or API key triple server-side). For delegated server-side reads/writes, send `X-Kairos-Delegation` + `X-Kairos-Delegation-Signature` (EIP-712 `Kairos Partner Delegation` v1, chainId 137). For direct wallet reads (`GET /v3/wallets/{address}/orders`, `/positions`), authenticate via `login` action (`Authorization: Bearer <token>`).
+- **Headers**: `X-Kairos-Partner-Id: <partner-id>` (or API key triple server-side). Send `X-Kairos-Wallet-Api: 2` on `/v3` routes such as `/route-quote`. For delegated server-side reads/writes, send `X-Kairos-Delegation` + `X-Kairos-Delegation-Signature` (EIP-712 `Kairos Partner Delegation` v1, chainId 137). For direct wallet reads (`GET /v3/wallets/{address}/orders`, `/positions`), authenticate via `login` action (`Authorization: SIWE <token>`).
 - **camelCase only** in `/v3` request bodies — unknown fields (including `snake_case`) are silently ignored.
 - **Core flow**:
   1. `GET /v3/wallets/{address}` — check readiness & balances per venue.

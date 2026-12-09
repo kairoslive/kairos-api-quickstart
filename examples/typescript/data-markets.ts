@@ -6,8 +6,15 @@
 
 import { createKairos } from "@kairos.trade/sdk";
 
-const MARKET_DATA_URL = (process.env.KAIROS_MARKET_DATA_URL ?? "https://md.kairos.trade").replace(/\/$/, "");
-const DATA_URL = (process.env.KAIROS_DATA_URL ?? "https://data.kairos.trade").replace(/\/$/, "");
+const IS_STAGING = (process.env.KAIROS_ENV ?? "").trim().toLowerCase() === "staging";
+const MARKET_DATA_URL = (
+  process.env.KAIROS_MARKET_DATA_URL ??
+  (IS_STAGING ? "https://staging-md.kairos.trade" : "https://md.kairos.trade")
+).replace(/\/$/, "");
+const DATA_URL = (
+  process.env.KAIROS_DATA_URL ??
+  (IS_STAGING ? "https://staging-data.kairos.trade" : "https://data.kairos.trade")
+).replace(/\/$/, "");
 const HEADERS = { "User-Agent": "kairos-api-quickstart/1.0" };
 
 async function main(): Promise<void> {

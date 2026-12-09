@@ -5,7 +5,7 @@ Kairos supports three authentication mechanisms depending on which API surface y
 | Surface | Mechanism | Headers |
 |---|---|---|
 | **Data APIs** (`md.kairos.trade`, `data.kairos.trade`) | Public anonymous tier (optional API key for higher limits) | None required |
-| **v3 Partner Wallet API** (`/v3/*`) | Partner ID + wallet signature (SIWE `login` or EIP-712 Partner Delegation) | `X-Kairos-Partner-Id` + `Authorization: Bearer ...` or `X-Kairos-Delegation` + `X-Kairos-Delegation-Signature` |
+| **v3 Partner Wallet API** (`/v3/*`) | Partner ID + wallet signature (SIWE `login` or EIP-712 Partner Delegation) | `X-Kairos-Partner-Id` + `Authorization: SIWE ...` or `X-Kairos-Delegation` + `X-Kairos-Delegation-Signature` |
 | **Trading API** (`/orders/*`) | API Key triple | `X-Client-Id`, `X-Api-Key`, `X-Api-Secret` |
 
 Always send an explicit `User-Agent` header on every request.
@@ -35,7 +35,7 @@ Content-Type: application/json
 Sign the returned `personal_sign` (SIWE) challenge and POST `{ "signature": "0x..." }` to `/v3/actions/{id}`. The completed step returns a bearer token to send as:
 
 ```http
-Authorization: Bearer <token>
+Authorization: SIWE <token>
 ```
 
 ### EIP-712 Partner Delegations

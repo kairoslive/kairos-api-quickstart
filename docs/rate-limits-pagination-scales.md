@@ -9,7 +9,7 @@ Three cross-cutting details to build into your client from day one.
 - **Market Data & Data API (anonymous free tier)**: 120 light units/min and 20 heavy units/min, keyed per source IP. Passing an API key unlocks higher tier limits.
 - **Order Execution (`/orders`, `/v3`)**: Rate-limited per user / partner.
 - **Idempotent retries don't burn slots**: Retrying `POST /orders` with the same `(user, exchange_id, market_id, client_order_id)` returns the existing order without consuming a new submission slot.
-- **Handling `429 Too Many Requests`**: Kairos does **not** promise `Retry-After` or `X-RateLimit-*` headers on a `429`. Use exponential backoff with jitter (e.g. 250ms, 500ms, 1s, 2s, capped at 10s).
+- **Handling `429 Too Many Requests`**: Kairos does **not** promise `Retry-After` or `X-RateLimit-*` headers on a `429`. For per-second rate limits, use exponential backoff with jitter (e.g. 250ms, 500ms, 1s, 2s, capped at 10s). If the body carries `code: "PLAN_LIMIT_REACHED"`, your organization has exhausted its plan's monthly order allowance — reads, cancels, closes, and withdrawals still work, but new order placement is blocked until the next month or a plan upgrade (see [`docs/errors.md`](errors.md#429--rate-limited-or-plan_limit_reached)).
 - **Handling `503 cache_cold`**: On `md.kairos.trade/v1/markets`, a `503` with `cache_cold` means a provider's active-market cache is warming up. Retry after a few seconds.
 
 ---
