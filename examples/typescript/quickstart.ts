@@ -82,13 +82,14 @@ class KairosClient {
       "X-Api-Key": apiKey,
       "X-Api-Secret": apiSecret,
       "Content-Type": "application/json",
+      "User-Agent": "kairos-api-quickstart/1.0",
     };
   }
 
   /** Market data needs no credentials. */
   static async listMarkets(provider: string, limit = 20): Promise<Market[]> {
     const url = `${MARKET_DATA_URL}/v1/markets?provider=${encodeURIComponent(provider)}&limit=${limit}`;
-    const resp = await fetch(url);
+    const resp = await fetch(url, { headers: { "User-Agent": "kairos-api-quickstart/1.0" } });
     if (resp.status === 503) {
       // The provider's active-market listing hasn't been populated yet. Not a problem
       // with the request — retry shortly.

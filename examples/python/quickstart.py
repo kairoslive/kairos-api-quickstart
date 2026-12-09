@@ -50,6 +50,7 @@ class KairosClient:
                 "X-Api-Key": api_key,
                 "X-Api-Secret": api_secret,
                 "Content-Type": "application/json",
+                "User-Agent": "kairos-api-quickstart/1.0",
             }
         )
 
@@ -60,6 +61,7 @@ class KairosClient:
         resp = requests.get(
             f"{MARKET_DATA_URL}/v1/markets",
             params={"provider": provider, "limit": limit},
+            headers={"User-Agent": "kairos-api-quickstart/1.0"},
             timeout=15,
         )
         if resp.status_code == 503:
